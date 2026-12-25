@@ -200,52 +200,110 @@
   <video id="ar-video" autoplay playsinline webkit-playsinline muted></video>
 
   <div id="custom-ar-container"></div>
-  <input id="custom-target-input" type="file" accept="image/*" hidden />
-  <div id="custom-ar-panel" class="hidden glass-panel rounded-2xl p-3 text-xs max-h-[75vh] overflow-y-auto">
-    <div class="flex items-center justify-between gap-2">
-      <strong class="text-[#0f2547]">Custom Image Tracking &amp; AI Geometri</strong>
-      <button id="custom-ar-stop" class="rounded-lg bg-red-600 text-white px-3 py-1.5 font-bold">Tutup Scan</button>
+  <input id="custom-target-input" type="file" accept="image/png,image/jpeg,image/jpg" hidden />
+  <!-- Panduan Reticle Khusus Custom Image Tracking -->
+  <div id="custom-ar-reticle" class="hidden fixed inset-0 z-[31] pointer-events-none flex items-center justify-center">
+    <div id="custom-reticle-box" class="reticle-box">
+      <div class="reticle-corner rc-tl"></div>
+      <div class="reticle-corner rc-tr"></div>
+      <div class="reticle-corner rc-bl"></div>
+      <div class="reticle-corner rc-br"></div>
+      <div class="scan-line"></div>
+      <div id="custom-reticle-badge" class="absolute -bottom-9 left-1/2 -translate-x-1/2 whitespace-nowrap bg-[#0f2547]/92 text-[#f3d673] border border-[#d4af37] px-3 py-1 rounded-full text-[11px] font-bold shadow">
+        Arahkan kamera ke gambar desain
+      </div>
     </div>
-    <p id="custom-ar-message" class="mt-1.5 text-slate-600">Arahkan kamera ke gambar desain kostum.</p>
-    <!-- AI Geometry Analysis Card -->
+  </div>
+  <div id="custom-ar-panel" class="hidden glass-panel rounded-2xl p-3 text-xs max-h-[78vh] overflow-y-auto">
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5">
+        <span id="custom-ar-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+        <strong class="text-[#0f2547]">Custom Image Tracking &amp; AI Geometri</strong>
+      </div>
+      <button id="custom-ar-stop" class="rounded-lg bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 font-bold transition">Tutup AR</button>
+    </div>
+    <p id="custom-ar-message" class="mt-1.5 text-slate-600">Unggah gambar desain kostum (JPG/PNG) untuk diproses menjadi target AR.</p>
+    <!-- Progress Bar Pembuatan Target -->
+    <div id="custom-ar-progress-wrap" class="hidden mt-2">
+      <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+        <div id="custom-ar-progress-bar" class="h-full bg-gradient-to-r from-[#0f2547] to-[#d4af37] transition-all duration-150" style="width:0%"></div>
+      </div>
+    </div>
+    <!-- AI Geometry Analysis Card + Preview Foto Target -->
     <div id="custom-ai-result" class="hidden mt-2.5 rounded-xl bg-slate-50 border border-[#d4af37]/70 p-2.5 space-y-2 text-[11px]">
       <div class="flex items-center justify-between border-b border-slate-200 pb-1">
-        <span class="font-extrabold text-[#0f2547]">Analisis &amp; Pengarahan AI</span>
+        <span class="font-extrabold text-[#0f2547]">Analisis Gambar &amp; Estimasi Geometri</span>
         <span id="ai-res-score" class="bg-[#0f2547] text-[#f3d673] font-bold px-2 py-0.5 rounded-full text-[10px]">Skor -/100</span>
-          <!-- Overlay garis measurement & geometri -->
-          <div id="custom-target-measure-overlay" class="hidden pointer-events-none absolute inset-0 border border-dashed border-amber-300/80 m-2">
-            <!-- Label Geometri (kiri atas) -->
-            <div class="absolute top-1 left-1 max-w-[90%] bg-indigo-900/90 text-white border border-sky-300 px-1.5 py-0.5 rounded text-[8.5px] font-bold leading-tight shadow">
-              <div id="ai-overlay-geo">-</div>
-              <div id="ai-overlay-solid" class="text-sky-200 font-semibold">-</div>
-            </div>
-            <!-- Lebar (atas) -->
-            <div class="absolute -top-0.5 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-[#0f2547]/90 text-[#f3d673] border border-[#d4af37] px-1.5 py-0.5 rounded text-[9px] font-bold whitespace-nowrap shadow">
-              L: <span id="ai-overlay-w">-</span> cm
-            </div>
-            <!-- Tinggi (kanan) -->
-            <div class="absolute top-1/2 right-0 translate-x-1/2 -translate-y-1/2 -rotate-90 origin-center bg-[#0f2547]/90 text-[#f3d673] border border-[#d4af37] px-1.5 py-0.5 rounded text-[9px] font-bold whitespace-nowrap shadow">
-              T: <span id="ai-overlay-h">-</span> cm
-            </div>
-            <!-- Tebal (bawah) -->
-            <div class="absolute -bottom-0.5 left-1/2 -translate-x-1/2 translate-y-1/2 bg-emerald-700/95 text-white border border-emerald-300 px-1.5 py-0.5 rounded text-[9px] font-bold whitespace-nowrap shadow">
-              Skala <span id="ai-overlay-scale">1:10</span> • Tebal: <span id="ai-overlay-d">-</span> cm
-            </div>
+      </div>
+      <div class="relative w-full max-h-48 overflow-hidden rounded-lg border border-slate-300 bg-slate-900 flex items-center justify-center">
+        <img id="custom-target-preview" alt="Preview Target Desain" class="hidden w-full max-h-48 object-contain" />
+        <!-- Overlay garis measurement & geometri -->
+        <div id="custom-target-measure-overlay" class="hidden pointer-events-none absolute inset-0 border border-dashed border-amber-300/80 m-2">
+          <!-- Label Geometri (kiri atas) -->
+          <div class="absolute top-1 left-1 max-w-[90%] bg-indigo-900/90 text-white border border-sky-300 px-1.5 py-0.5 rounded text-[8.5px] font-bold leading-tight shadow">
+            <div id="ai-overlay-geo">-</div>
+            <div id="ai-overlay-solid" class="text-sky-200 font-semibold">-</div>
+          </div>
+          <!-- Lebar (atas) -->
+          <div class="absolute -top-0.5 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-[#0f2547]/90 text-[#f3d673] border border-[#d4af37] px-1.5 py-0.5 rounded text-[9px] font-bold whitespace-nowrap shadow">
+            L: <span id="ai-overlay-w">-</span> cm
+          </div>
+          <!-- Tinggi (kanan) -->
+          <div class="absolute top-1/2 right-0 translate-x-1/2 -translate-y-1/2 -rotate-90 origin-center bg-[#0f2547]/90 text-[#f3d673] border border-[#d4af37] px-1.5 py-0.5 rounded text-[9px] font-bold whitespace-nowrap shadow">
+            T: <span id="ai-overlay-h">-</span> cm
+          </div>
+          <!-- Tebal (bawah) -->
+          <div class="absolute -bottom-0.5 left-1/2 -translate-x-1/2 translate-y-1/2 bg-emerald-700/95 text-white border border-emerald-300 px-1.5 py-0.5 rounded text-[9px] font-bold whitespace-nowrap shadow">
+            Skala <span id="ai-overlay-scale">1:10</span> • Tebal: <span id="ai-overlay-d">-</span> cm
           </div>
         </div>
       </div>
-      <div class="space-y-1">
-        <div><span class="text-slate-500">Bangun Datar:</span> <strong id="ai-res-shape" class="text-[#0f2547]">-</strong></div>
-        <div><span class="text-slate-500">Bangun Ruang (3D):</span> <strong id="ai-res-solid" class="text-[#1e3a8a]">-</strong></div>
+      <!-- Ringkasan Estimasi Geometri -->
+      <div id="custom-geo-info" class="space-y-1">
+        <div><span class="text-slate-500">Pengukuran Aspek:</span> <strong id="ai-res-aspect" class="text-[#0f2547]">-</strong> <span class="text-[9.5px] text-slate-400">(otomatis)</span></div>
+        <div><span class="text-slate-500">Bangun Datar:</span> <strong id="ai-res-shape" class="text-[#0f2547]">-</strong> <span class="text-[9.5px] text-slate-400">(estimasi)</span></div>
+        <div><span class="text-slate-500">Bangun Ruang (3D):</span> <strong id="ai-res-solid" class="text-[#1e3a8a]">-</strong> <span class="text-[9.5px] text-slate-400">(estimasi)</span></div>
         <div><span class="text-slate-500">Perkiraan Ukuran (1:1):</span> <strong id="ai-res-size" class="text-[#0f2547]">-</strong></div>
         <div><span class="text-slate-500">Miniatur (<span id="ai-res-scale-lbl">1:10</span>):</span> <strong id="ai-res-mini" class="text-emerald-700">-</strong></div>
-        <div><span class="text-slate-500">Estimasi:</span> <strong id="ai-res-vol" class="text-[#0f2547]">-</strong></div>
+        <div><span class="text-slate-500">Perbandingan Luas / Vol:</span> <strong id="ai-res-vol" class="text-[#0f2547]">-</strong></div>
+        <p id="ai-res-note" class="text-[10.5px] text-slate-600 bg-amber-50/80 border border-amber-200 rounded-lg p-1.5 leading-relaxed"></p>
       </div>
-      <p id="ai-res-note" class="text-[10.5px] text-slate-600 bg-amber-50/80 border border-amber-200 rounded-lg p-1.5 leading-relaxed"></p>
+    </div>
+    <!-- Kontrol Model 3D di Mode Custom Image Tracking -->
+    <div id="custom-ar-controls" class="hidden mt-2.5 rounded-xl bg-white border border-slate-200 p-2.5 space-y-2 text-[10.5px]">
+      <div class="flex items-center justify-between">
+        <span class="font-bold text-[#0f2547]">Kontrol Model 3D AR</span>
+        <button id="custom-toggle-geo" type="button" class="px-2 py-0.5 rounded bg-blue-50 text-[#1e3a8a] border border-blue-200 font-bold">Info Geometri: ON</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <label class="space-y-0.5">
+          <span class="text-slate-600 font-semibold">Ukuran</span>
+          <input id="custom-model-scale" type="range" min="0.1" max="0.6" step="0.02" value="0.22" class="w-full accent-[#0f2547]" />
+        </label>
+        <label class="space-y-0.5">
+          <span class="text-slate-600 font-semibold">Rotasi (°)</span>
+          <input id="custom-model-rot" type="range" min="-180" max="180" step="5" value="0" class="w-full accent-[#0f2547]" />
+        </label>
+        <label class="col-span-2 space-y-0.5">
+          <span class="text-slate-600 font-semibold">Tinggi / Posisi Relatif ke Target</span>
+          <input id="custom-model-height" type="range" min="-0.3" max="0.6" step="0.02" value="0" class="w-full accent-[#0f2547]" />
+        </label>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="text-slate-600 font-semibold">Kostum:</span>
+        <button type="button" data-custom-costume="garuda" class="flex-1 py-1 rounded bg-[#0f2547] text-[#f3d673] font-bold">Garuda</button>
+        <button type="button" data-custom-costume="peacock" class="flex-1 py-1 rounded bg-slate-100 text-[#0f2547] border border-slate-300 font-bold">Peacock</button>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="text-slate-600 font-semibold">Skala:</span>
+        <button type="button" data-custom-scale="5" class="flex-1 py-1 rounded bg-slate-100 text-[#0f2547] border border-slate-300 font-bold">1:5</button>
+        <button type="button" data-custom-scale="10" class="flex-1 py-1 rounded bg-[#d4af37] text-[#0f2547] border border-[#b59124] font-bold">1:10</button>
+        <button type="button" data-custom-scale="20" class="flex-1 py-1 rounded bg-slate-100 text-[#0f2547] border border-slate-300 font-bold">1:20</button>
+      </div>
     </div>
     <div class="mt-2 flex gap-2">
-      <button id="custom-target-change" class="flex-1 rounded-lg bg-[#0f2547] text-white px-3 py-2 font-bold">Pilih Gambar Target</button>
-      <button id="custom-ar-restart" class="rounded-lg bg-[#d4af37] text-[#0f2547] px-3 py-2 font-bold">Scan Ulang</button>
+      <button id="custom-target-change" class="flex-1 rounded-lg bg-[#0f2547] hover:bg-[#1e3a8a] text-white px-3 py-2 font-bold transition">Ganti Gambar Target</button>
+      <button id="custom-ar-restart" class="rounded-lg bg-[#d4af37] hover:bg-amber-400 text-[#0f2547] px-3 py-2 font-bold transition">Scan Ulang</button>
     </div>
   </div>
 
@@ -1726,14 +1784,52 @@
     let customTargetImage = null;
     let customTargetPreviewUrl = null;
     let customARStarting = false;
+    let customTrackedModel = null;
+    let customAnchor = null;
+    let lastAIReport = null;
+    let customShowGeoInfo = true;
     const customARContainer = document.getElementById('custom-ar-container');
     const customARPanel = document.getElementById('custom-ar-panel');
     const customARMessage = document.getElementById('custom-ar-message');
     const customTargetInput = document.getElementById('custom-target-input');
     const customTargetPreview = document.getElementById('custom-target-preview');
+    const customARReticle = document.getElementById('custom-ar-reticle');
+    const customReticleBox = document.getElementById('custom-reticle-box');
+    const customReticleBadge = document.getElementById('custom-reticle-badge');
+    const customARDot = document.getElementById('custom-ar-dot');
+    const customProgressWrap = document.getElementById('custom-ar-progress-wrap');
+    const customProgressBar = document.getElementById('custom-ar-progress-bar');
+    const customARControls = document.getElementById('custom-ar-controls');
     function customMessage(message) { customARMessage.textContent = message; }
 
-    // AI Image Quality & Geometry Analyzer: checks brightness, contrast, sharpness & estimates shape/size
+    function setCustomTrackingStatus(found) {
+      if (customReticleBox) customReticleBox.classList.toggle('locked', found);
+      if (customARDot) customARDot.className = found ? 'w-2.5 h-2.5 rounded-full bg-emerald-500' : 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
+      if (customReticleBadge) customReticleBadge.textContent = found ? 'Target Terdeteksi! Model 3D Aktif' : 'Arahkan kamera ke gambar desain';
+      if (customTrackedModel) customTrackedModel.visible = found;
+    }
+
+    function applyCustomModelTransform() {
+      if (!customTrackedModel) return;
+      const sc = parseFloat(document.getElementById('custom-model-scale').value) || 0.22;
+      const rotDeg = parseFloat(document.getElementById('custom-model-rot').value) || 0;
+      const hOffset = parseFloat(document.getElementById('custom-model-height').value) || 0;
+      customTrackedModel.scale.setScalar(sc);
+      customTrackedModel.rotation.set(0, THREE.MathUtils.degToRad(rotDeg), 0);
+      customTrackedModel.position.set(0, 0, hOffset);
+    }
+
+    function rebuildCustomTrackedModel() {
+      if (!customAnchor) return;
+      const wasVisible = customTrackedModel ? customTrackedModel.visible : false;
+      if (customTrackedModel) customAnchor.group.remove(customTrackedModel);
+      customTrackedModel = mainModel.root.clone(true);
+      customTrackedModel.visible = wasVisible;
+      applyCustomModelTransform();
+      customAnchor.group.add(customTrackedModel);
+    }
+
+    // AI Image Quality & Geometry Estimator
     async function analyzeTargetWithAI(bitmap) {
       const c = document.createElement('canvas');
       const size = 128;
@@ -1763,82 +1859,83 @@
       if (score < 40) advice = 'Gambar kurang kontras/detail. Gunakan gambar yang lebih tajam dan terang agar scan lancar.';
       else if (score < 70) advice = 'Kualitas cukup baik. Pastikan pencahayaan ruangan cukup saat memindai.';
 
-      // Estimasi bangun datar, bangun ruang 3D, dan ukuran berdasarkan rasio aspek gambar target
       const aspect = bitmap.width / Math.max(1, bitmap.height);
-      const isGaruda = currentCostume === 'garuda';
-      let shape = '';
-      let solid = '';
-      let estW = 180;
+      let shape = 'Siluet Utuh (Segitiga + Persegi Panjang + Poligon)';
+      let solid = 'Gabungan Balok + Prisma + Kerucut';
       let estH = 240;
-      let estD = 40;
-      let estVol = '';
-      let estArea = '';
-      let note = '';
-
-      if (aspect > 1.25) {
-        shape = isGaruda ? 'Sayap Segitiga & Bentangan Lebar' : 'Kipas Setengah Lingkaran (Busur 180°)';
-        solid = isGaruda ? 'Prisma Segitiga (Rangka Sayap)' : 'Setengah Tabung Tipis (Kipas Merak)';
+      let estW = Math.round(estH * Math.min(1.5, Math.max(0.45, aspect)));
+      let estD = 55;
+      if (aspect > 1.15) {
+        shape = 'Segitiga Sayap / Setengah Lingkaran Dominan';
+        solid = 'Prisma Segitiga / Setengah Silinder Tipis';
         estW = 180;
-        estH = Math.round(180 / aspect);
-        estD = isGaruda ? 12 : 8;
-        const areaCm2 = isGaruda ? Math.round(0.5 * estW * estH) : Math.round(0.5 * Math.PI * (estW / 2) * (estW / 2));
-        const volCm3 = areaCm2 * estD;
-        estArea = `± ${(areaCm2 / 10000).toFixed(2)} m²`;
-        estVol = `± ${(volCm3 / 1000).toFixed(1)} L`;
-        note = `Pengarahan: Bagian ini berupa ${solid}. Saat dibuat skala 1:${currentScale}, panjang sisi menjadi 1/${currentScale}, luas kain 1/${currentScale * currentScale}, dan volume rangka 1/${currentScale * currentScale * currentScale}.`;
-      } else if (aspect >= 0.85 && aspect <= 1.25) {
-        shape = isGaruda ? 'Lingkaran Halo / Poligon Segi Enam' : 'Belah Ketupat / Oktagon Simetris';
-        solid = isGaruda ? 'Tabung / Torus (Mahkota Halo)' : 'Limas Belah Ketupat / Prisma Segi-8';
-        estW = 60;
-        estH = Math.round(60 / aspect);
-        estD = 15;
-        const areaCm2 = isGaruda ? Math.round(Math.PI * 30 * 30) : Math.round(0.5 * estW * estH);
-        const volCm3 = areaCm2 * estD;
-        estArea = `± ${(areaCm2 / 10000).toFixed(2)} m²`;
-        estVol = `± ${(volCm3 / 1000).toFixed(1)} L`;
-        note = `Pengarahan: Proporsi mendekati 1:1 (${aspect.toFixed(2)}). Bangun ruang ${solid} menjaga sudut dalam tetap sama besar di semua skala.`;
-      } else {
-        shape = 'Siluet Utuh (Segitiga + Persegi Panjang + Rok Poligon)';
-        solid = isGaruda ? 'Gabungan Balok (Dada) + Prisma Segi-6 (Rok) + Kerucut (Mahkota)' : 'Gabungan Trapesium (Korset) + Limas Terpancung Oktagon (Rok)';
-        estH = 240;
-        estW = Math.round(240 * aspect);
-        estD = 55;
-        const areaCm2 = Math.round(estW * estH * 0.55);
-        const volCm3 = Math.round(estW * estH * estD * 0.35);
-        estArea = `± ${(areaCm2 / 10000).toFixed(2)} m²`;
-        estVol = `± ${(volCm3 / 1000).toFixed(1)} L`;
-        note = `Pengarahan: Siluet kostum utuh tinggi dominan (${(1 / aspect).toFixed(2)}:1). Gunakan skala 1:${currentScale} agar proporsi tinggi ${fmtNum(estH / currentScale)} cm × lebar ${fmtNum(estW / currentScale)} cm × tebal ${fmtNum(estD / currentScale)} cm tetap sebangun.`;
+        estH = Math.round(estW / aspect);
+        estD = 35;
+      } else if (aspect >= 0.85 && aspect <= 1.15) {
+        shape = 'Lingkaran Halo / Belah Ketupat Simetris';
+        solid = 'Silinder Pendek / Limas Segi-4';
+        estW = 120;
+        estH = 120;
+        estD = 40;
       }
+      const estArea = `± ${((estW * estH) / 10000).toFixed(2)} m²`;
+      const estVol = `± ${((estW * estH * estD) / 1000).toFixed(1)} L`;
+      const note = 'Estimasi ukuran 1:1 berdasarkan rasio aspek gambar terhadap standar tinggi kostum JFC (240 cm).';
 
-      return { score, mean: Math.round(mean), contrast: Math.round(contrast), advice, shape, solid, estW, estH, estD, estArea, estVol, note };
+      return { score, mean: Math.round(mean), contrast: Math.round(contrast), aspect: aspect.toFixed(2), advice, shape, solid, estW, estH, estD, estArea, estVol, note };
     }
 
     function renderAIResultCard(report) {
       const card = document.getElementById('custom-ai-result');
       if (!card || !report) return;
+      lastAIReport = report;
+      const s = currentScale;
       document.getElementById('ai-res-score').textContent = `Skor ${report.score}/100`;
+      const aspectEl = document.getElementById('ai-res-aspect');
+      if (aspectEl) aspectEl.textContent = `${report.aspect}:1 (Kontras ${report.contrast})`;
       document.getElementById('ai-res-shape').textContent = report.shape;
       document.getElementById('ai-res-solid').textContent = report.solid;
       document.getElementById('ai-res-size').textContent = `± ${report.estW} cm × ${report.estH} cm × ${report.estD} cm`;
-      document.getElementById('ai-res-scale-lbl').textContent = `1:${currentScale}`;
-      document.getElementById('ai-res-mini').textContent = `${fmtNum(report.estW / currentScale)} × ${fmtNum(report.estH / currentScale)} × ${fmtNum(report.estD / currentScale)} cm`;
+      document.getElementById('ai-res-scale-lbl').textContent = `1:${s}`;
+      document.getElementById('ai-res-mini').textContent = `${fmtNum(report.estW / s)} × ${fmtNum(report.estH / s)} × ${fmtNum(report.estD / s)} cm`;
+      const volEl = document.getElementById('ai-res-vol');
+      if (volEl) volEl.textContent = `Luas 1:${s * s} • Vol 1:${s * s * s} (${report.estArea}, ${report.estVol})`;
+      const noteEl = document.getElementById('ai-res-note');
+      if (noteEl) noteEl.textContent = `${report.advice} Tinggi model 1:${s} = ${fmtNum(240 / s)} cm (asli 240 cm), bentang sayap = ${fmtNum(180 / s)} cm (asli 180 cm).`;
       // Update overlay measurement & geometri di atas foto
       const ov = document.getElementById('custom-target-measure-overlay');
       if (ov) {
         document.getElementById('ai-overlay-w').textContent = report.estW;
         document.getElementById('ai-overlay-h').textContent = report.estH;
         document.getElementById('ai-overlay-d').textContent = report.estD;
-        document.getElementById('ai-overlay-scale').textContent = `1:${currentScale}`;
+        document.getElementById('ai-overlay-scale').textContent = `1:${s}`;
         document.getElementById('ai-overlay-geo').textContent = `2D: ${report.shape}`;
         document.getElementById('ai-overlay-solid').textContent = `3D: ${report.solid}`;
-        ov.classList.remove('hidden');
+        ov.classList.toggle('hidden', !customShowGeoInfo);
       }
       card.classList.remove('hidden');
     }
 
     async function stopCustomImageAR() {
-      if (customMindAR) { try { customMindAR.renderer.setAnimationLoop(null); } catch(e) {} try { await customMindAR.stop(); } catch(e) {} customMindAR = null; }
-      customARStarting = false; customARContainer.style.display = 'none'; customARContainer.innerHTML = ''; customARPanel.classList.add('hidden');
+      if (customMindAR) {
+        try { customMindAR.renderer.setAnimationLoop(null); } catch(e) {}
+        try { await customMindAR.stop(); } catch(e) {}
+        const vids = customARContainer.querySelectorAll('video');
+        vids.forEach(v => {
+          if (v.srcObject && v.srcObject.getTracks) v.srcObject.getTracks().forEach(t => t.stop());
+          v.srcObject = null;
+        });
+        customMindAR = null;
+      }
+      customTrackedModel = null;
+      customAnchor = null;
+      customARStarting = false;
+      customARContainer.style.display = 'none';
+      customARContainer.innerHTML = '';
+      customARPanel.classList.add('hidden');
+      if (customARReticle) customARReticle.classList.add('hidden');
+      if (customARControls) customARControls.classList.add('hidden');
+      if (customProgressWrap) customProgressWrap.classList.add('hidden');
       const card = document.getElementById('custom-ai-result'); if (card) card.classList.add('hidden');
       const ov = document.getElementById('custom-target-measure-overlay'); if (ov) ov.classList.add('hidden');
       if (customTargetPreview) { customTargetPreview.classList.add('hidden'); customTargetPreview.src = ''; }
@@ -1847,11 +1944,18 @@
     }
 
     async function startCustomImageTracking(file) {
-      if (!file || !file.type.startsWith('image/')) { customMessage('Pilih file gambar JPG atau PNG.'); return; }
+      if (!file || !file.type.startsWith('image/')) { customMessage('Pilih file gambar JPG, JPEG, atau PNG.'); return; }
       if (customARStarting) return;
+      // Bersihkan sesi sebelumnya jika pengguna mengganti target tanpa menutup panel
+      if (customMindAR) {
+        try { customMindAR.renderer.setAnimationLoop(null); } catch(e) {}
+        try { await customMindAR.stop(); } catch(e) {}
+        customMindAR = null;
+      }
       customARStarting = true;
       customTargetImage = file;
       customARPanel.classList.remove('hidden');
+      if (customProgressWrap) { customProgressWrap.classList.remove('hidden'); customProgressBar.style.width = '5%'; }
       if (customTargetPreviewUrl) { URL.revokeObjectURL(customTargetPreviewUrl); }
       customTargetPreviewUrl = URL.createObjectURL(file);
       if (customTargetPreview) {
@@ -1863,15 +1967,16 @@
 
       try {
         // 1. Analyze target image with local AI quality & geometry check
-        customMessage('AI sedang menganalisis kualitas, bangun datar & ukuran gambar…');
+        customMessage('AI sedang menganalisis kualitas, rasio aspek & estimasi geometri…');
         bitmap = await createImageBitmap(file);
         const aiReport = await analyzeTargetWithAI(bitmap);
         renderAIResultCard(aiReport);
+        if (customProgressBar) customProgressBar.style.width = '20%';
         customMessage(`Skor AI Target: ${aiReport.score}/100 — ${aiReport.advice}`);
 
         // 2. Check camera availability safely
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          throw new Error('Kamera tidak tersedia di browser/iframe ini.');
+          throw new Error('Kamera tidak tersedia (pastikan membuka lewat HTTPS atau localhost).');
         }
 
         // 3. Load MindAR modules safely
@@ -1889,13 +1994,17 @@
         // 4. Compile target image with progress
         const compiler = new Compiler();
         await compiler.compileImageTargets([bitmap], progress => {
-          customMessage(`AI Skor: ${aiReport.score}/100 • Menyiapkan target: ${Math.round(progress * 100)}%`);
+          const pct = Math.round(progress * 100);
+          if (customProgressBar) customProgressBar.style.width = `${Math.max(20, pct)}%`;
+          customMessage(`AI Skor: ${aiReport.score}/100 • Memproses target AR: ${pct}%`);
         });
         const targetBuffer = await compiler.exportData();
         targetUrl = URL.createObjectURL(new Blob([targetBuffer]));
 
         customARContainer.innerHTML = '';
         customARContainer.style.display = 'block';
+        if (customARReticle) customARReticle.classList.remove('hidden');
+        if (customARControls) customARControls.classList.remove('hidden');
         document.getElementById('canvas-container').style.display = 'none';
         document.getElementById('label-layer').style.display = 'none';
 
@@ -1915,29 +2024,39 @@
         keyLight.position.set(1, 3, 2);
         arScene.add(keyLight);
 
-        const anchor = customMindAR.addAnchor(0);
-        const trackedModel = mainModel.root.clone(true);
-        trackedModel.position.set(0, 0, 0);
-        trackedModel.rotation.set(0, 0, 0);
-        trackedModel.scale.setScalar(0.22);
-        anchor.group.add(trackedModel);
+        customAnchor = customMindAR.addAnchor(0);
+        customTrackedModel = mainModel.root.clone(true);
+        customTrackedModel.visible = false; // Hanya tampil saat target terdeteksi
+        applyCustomModelTransform();
+        customAnchor.group.add(customTrackedModel);
 
-        anchor.onTargetFound = () => { renderAIResultCard(aiReport); customMessage('Gambar terdeteksi! Model 3D & analisis geometri aktif.'); };
-        anchor.onTargetLost = () => customMessage('Gambar tidak terlihat. Arahkan kamera kembali ke desain dengan tenang.');
+        customAnchor.onTargetFound = () => {
+          setCustomTrackingStatus(true);
+          renderAIResultCard(aiReport);
+          customMessage('Target terdeteksi! Model 3D kostum JFC aktif di atas gambar.');
+        };
+        customAnchor.onTargetLost = () => {
+          setCustomTrackingStatus(false);
+          customMessage('Target hilang. Arahkan kamera kembali ke gambar desain.');
+        };
 
         await customMindAR.start();
+        if (customProgressWrap) customProgressWrap.classList.add('hidden');
         arRenderer.setAnimationLoop(() => arRenderer.render(arScene, arCamera));
+        setCustomTrackingStatus(false);
         customARStarting = false;
         customMessage(`Scan aktif (AI Skor ${aiReport.score}/100). Arahkan kamera ke gambar desain.`);
       } catch (error) {
-        const errMsg = error && error.message ? error.message : 'Akses kamera ditolak atau diblokir oleh sandbox.';
+        const errMsg = error && error.message ? error.message : 'Akses kamera ditolak atau tidak didukung.';
         console.warn('Custom image tracking tidak aktif:', errMsg);
         customARStarting = false;
+        if (customProgressWrap) customProgressWrap.classList.add('hidden');
+        if (customARReticle) customARReticle.classList.add('hidden');
         customARContainer.style.display = 'none';
         document.getElementById('canvas-container').style.display = '';
         document.getElementById('label-layer').style.display = '';
         customARPanel.classList.remove('hidden');
-        customMessage(`Mode Kamera AR diblokir (${errMsg}). Membuka Mode Simulasi Aman agar Anda tetap dapat belajar.`);
+        customMessage(`Gagal memulai kamera AR: ${errMsg}. Pastikan izin kamera aktif & gunakan HTTPS/localhost.`);
       } finally {
         if (bitmap && bitmap.close) bitmap.close();
         if (targetUrl) URL.revokeObjectURL(targetUrl);
@@ -1948,6 +2067,42 @@
     customTargetInput.addEventListener('change', async e => { const file = e.target.files && e.target.files[0]; if (file) await startCustomImageTracking(file); e.target.value = ''; });
     document.getElementById('custom-ar-stop').addEventListener('click', stopCustomImageAR);
     document.getElementById('custom-ar-restart').addEventListener('click', () => { if (customTargetImage) startCustomImageTracking(customTargetImage); });
+
+    // Listener kontrol model & pembelajaran di mode Custom Image Tracking
+    ['custom-model-scale', 'custom-model-rot', 'custom-model-height'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', applyCustomModelTransform);
+    });
+    document.getElementById('custom-toggle-geo').addEventListener('click', e => {
+      customShowGeoInfo = !customShowGeoInfo;
+      e.target.textContent = customShowGeoInfo ? 'Info Geometri: ON' : 'Info Geometri: OFF';
+      const geoBox = document.getElementById('custom-geo-info');
+      const ov = document.getElementById('custom-target-measure-overlay');
+      if (geoBox) geoBox.classList.toggle('hidden', !customShowGeoInfo);
+      if (ov && lastAIReport) ov.classList.toggle('hidden', !customShowGeoInfo);
+    });
+    document.querySelectorAll('[data-custom-costume]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const theme = btn.dataset.customCostume;
+        switchCostume(theme);
+        rebuildCustomTrackedModel();
+        document.querySelectorAll('[data-custom-costume]').forEach(b => {
+          const active = b.dataset.customCostume === theme;
+          b.className = active ? 'flex-1 py-1 rounded bg-[#0f2547] text-[#f3d673] font-bold' : 'flex-1 py-1 rounded bg-slate-100 text-[#0f2547] border border-slate-300 font-bold';
+        });
+      });
+    });
+    document.querySelectorAll('[data-custom-scale]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const sc = parseInt(btn.dataset.customScale, 10);
+        setScale(sc);
+        if (lastAIReport) renderAIResultCard(lastAIReport);
+        document.querySelectorAll('[data-custom-scale]').forEach(b => {
+          const active = parseInt(b.dataset.customScale, 10) === sc;
+          b.className = active ? 'flex-1 py-1 rounded bg-[#d4af37] text-[#0f2547] border border-[#b59124] font-bold' : 'flex-1 py-1 rounded bg-slate-100 text-[#0f2547] border border-slate-300 font-bold';
+        });
+      });
+    });
 
     updateMarkerContent();
     updateRightPanel();
